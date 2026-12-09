@@ -143,9 +143,8 @@ For this deliverable I did the following. I checked the box `[x]` and added a de
 
 For this deliverable I did the following. I checked the box `[x]` and added a description for things I completed.
 
-- [x] I completed the prerequisites for this deliverable (Simon Service deployed at https://simon.start-up-dingxi.click, GitHub link, Git commits)
-- [ ] **Backend listens for WebSocket connection** - I did not complete this part of the deliverable.
-- [ ] **Frontend makes WebSocket connection** - I did not complete this part of the deliverable.
-- [ ] **Data sent over WebSocket connection** - I did not complete this part of the deliverable.
-- [ ] **WebSocket data displayed** - I did not complete this part of the deliverable.
-- [ ] **Application is fully functional** - I did not complete this part of the deliverable.
+- [x] **Backend listens for WebSocket connection** - `service/peerProxy.js` creates a `WebSocketServer` (`ws` package) attached to the same HTTP server returned by `app.listen` in `service/index.js`. It forwards each message to every other connected client and pings clients every 10 seconds to drop dead connections.
+- [x] **Frontend makes WebSocket connection** - `src/gameNotifier.js` opens a WebSocket to `/ws` (`ws://` in development, `wss://` in production) when the app loads, and reconnects 3 seconds after a disconnect. In development `vite.config.js` proxies `/ws` to port 4000.
+- [x] **Data sent over WebSocket connection** - `broadcast()` in `src/gameNotifier.js` sends JSON `{type, from, value}`. `src/play/play.jsx` broadcasts every action a player uses (`action`) and the final homeostasis score when a game ends (`score`).
+- [x] **WebSocket data displayed** - On the Play page, actions from other players are applied to the grid and listed in the event log. On the Home page, the "Live activity" list shows other players' actions and finished-game scores as they arrive.
+- [x] **Application is fully functional** - The mock opponent and the fake activity feed were removed, and the hard-coded "Continue/Load Simulation" menu items were deleted. Everything on the Home and Play pages now comes from real users over WebSocket or from the database.

@@ -93,3 +93,8 @@ Interesting things I have learned about building the service
   saving really removes it; `$set` would leave an old token in the document.
 - Xfinity CyberSecure can block `.click` domains even when the site and DNS
   configuration are working.
+- A WebSocket server attaches to the HTTP server that `app.listen` returns, so `app.listen` must be saved in a variable and passed to `peerProxy`.
+- The browser picks `ws` or `wss` based on `window.location.protocol`, so the same code works in development and in production.
+- Messages can arrive as a Blob, so use `await event.data.text()` before `JSON.parse`.
+- Vite needs `ws: true` on the `/ws` proxy entry, or WebSocket connections fail in development.
+- The server forwards a message to everyone except the sender, so the sender must update its own UI directly.
