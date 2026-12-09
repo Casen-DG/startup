@@ -4,6 +4,7 @@ const express = require('express');
 const uuid = require('uuid');
 const database = require('./database');
 const app = express();
+const { peerProxy } = require('./peerProxy.js');
 
 const authCookieName = 'token';
 
@@ -167,6 +168,8 @@ function setAuthCookie(res, authToken) {
   });
 }
 
-app.listen(port, () => {
+const httpService = app.listen(port, () => {
   console.log(`Listening on port ${port}`);
 });
+
+peerProxy(httpService);
