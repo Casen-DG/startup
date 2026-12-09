@@ -3,6 +3,7 @@ import { createGrid, nextGeneration, homeostasis, applyAction } from './simulati
 import { CellGrid } from './cellGrid.jsx';
 import { HomeostasisMeter } from './homeostasisMeter.jsx';
 import { PlayerPanel } from './playerPanel.jsx';
+import { broadcast, subscribe } from '../gameNotifier.js';
 
 const KEEPER_ACTIONS = [
   { label: 'Boost Immunity', action: 'heal', count: 10 },
@@ -73,15 +74,18 @@ export function Play() {
     };
   }, []);
 
-  // Mock opponent (stand-in for a WebSocket player)
+    // Apply other players' actions received over WebSocket
+  const runningRef = useRef(false);
   useEffect(() => {
-    if (!running) return undefined;
-    const id = setInterval(() => {
-      setGrid(g => applyAction(g, 'infect', 8));
-      setEvents(ev => [...ev, 'Invader released pathogens'].slice(-5));
-    }, 2000);
-    return () => clearInterval(id);
+    runningRef.current = running;
   }, [running]);
+
+  useEffect(() => subscribe((msg) => {
+    if (msg.type === 'action' && runningRef.current) {
+      setGrid(g => applyAction(g, msg.value.action, msg.value.count));
+      setEvents(ev => [...ev, `${msg.from} used ${msg.value.action} x${msg.value.count}`].slice(-5));
+    }
+  }), []);
 
   useEffect(() => {
     if (!running) return undefined;
@@ -104,6 +108,7 @@ export function Play() {
   useEffect(() => {
     if (!gameOver || savedRef.current) return;
     savedRef.current = true;
+    broadcast('score', homeostasis(grid));
     const newScore = {
       name: localStorage.getItem('userName') || 'Guest',
       score: homeostasis(grid),
@@ -127,7 +132,10 @@ export function Play() {
       .catch(() => setSaveStatus('Score not saved: could not reach the server.'));
   }, [gameOver]);
 
-  const handleAction = (action, count) => setGrid(g => applyAction(g, action, count));
+  const handleAction = (action, count) => {
+    setGrid(g => applyAction(g, action, count));
+    broadcast('action', { action, count });
+  };
 
   return (
     <main>
@@ -150,7 +158,7 @@ export function Play() {
 
         <CellGrid grid={grid} />
 
-        <PlayerPanel role="Invader" actions={INVADER_ACTIONS} onAction={() => {}} disabled={true} />
+        <PlayerPanel role="Invader" actions={INVADER_ACTIONS} onAction={handleAction} disabled={gameOver} />
       </section>
 
       <ul className="event-log">
