@@ -1,14 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { subscribe } from '../gameNotifier.js';
 
-const NAMES = ['Ana', 'Ben', 'Chen', 'Dara', 'Eli'];
-const EVENTS = [
-  'restored balance in 42s',
-  'started a new simulation',
-  'reached tick 500',
-  'logged a new specimen',
-  'climbed the leaderboard',
-];
 const QUOTES = [
   'Simplicity is the ultimate sophistication.',
   'Life finds a way.',
@@ -25,14 +18,13 @@ export function Home() {
   const [activities, setActivities] = useState([]);
   const [quote, setQuote] = useState('');
 
-  useEffect(() => {
-    const id = setInterval(() => {
-      const name = NAMES[Math.floor(Math.random() * NAMES.length)];
-      const event = EVENTS[Math.floor(Math.random() * EVENTS.length)];
-      setActivities((prev) => [`${name} ${event}`, ...prev].slice(0, 5));
-    }, 3000);
-    return () => clearInterval(id);
-  }, []);
+  useEffect(() => subscribe((msg) => {
+  const text =
+    msg.type === 'score' ? `${msg.from} finished with ${msg.value}%` :
+    msg.type === 'action' ? `${msg.from} used ${msg.value.action}` :
+    `${msg.from}: ${msg.value}`;
+  setActivities(prev => [text, ...prev].slice(0, 5));
+}), []);
 
   useEffect(() => {
     setQuote(QUOTES[Math.floor(Math.random() * QUOTES.length)]);
@@ -51,19 +43,14 @@ export function Home() {
           <Link to="/login" className="btn btn-success w-100 mb-3">Log In</Link>
 
           <nav className="menu">
-            <Link to="/play" className="menu-item active">
-              Continue Simulation
-              <small>Tissue Sample #12 · tick 214</small>
-            </Link>
-            <Link to="/play" className="menu-item">New Simulation</Link>
-            <Link to="/play" className="menu-item">Load Simulation</Link>
+            <Link to="/play" className="menu-item active">New Simulation</Link>
             <Link to="/log" className="menu-item">Specimen Log</Link>
             <Link to="/leaderboard" className="menu-item">Leaderboard</Link>
             <Link to="/settings" className="menu-item">Settings</Link>
           </nav>
         </section>
 
-        {/* Right: placeholder simulation radar */}
+        {/* Right: simulation radar */}
         <section className="radar-wrap">
           <div className="radar">
             <div className="ring r1"></div>

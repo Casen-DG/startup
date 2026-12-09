@@ -74,11 +74,9 @@ export function Play() {
     };
   }, []);
 
-    // Apply other players' actions received over WebSocket
+  // Apply other players' actions received over WebSocket
   const runningRef = useRef(false);
-  useEffect(() => {
-    runningRef.current = running;
-  }, [running]);
+  useEffect(() => { runningRef.current = running; }, [running]);
 
   useEffect(() => subscribe((msg) => {
     if (msg.type === 'action' && runningRef.current) {
@@ -89,6 +87,7 @@ export function Play() {
 
   useEffect(() => {
     if (!running) return undefined;
+    // Apply the next generation of the grid every 3 seconds.
     const gridId = setInterval(() => setGrid(g => nextGeneration(g)), 3000);
     const timerId = setInterval(() => setTimeLeft(t => t - 1), 1000);
     return () => {
